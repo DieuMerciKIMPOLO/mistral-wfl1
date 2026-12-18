@@ -1,7 +1,12 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 4,
   "kind": "app",
   "name": "my-app",
+  "deployment": {
+    "organizationId": "87de4863-18c8-4810-98a9-52137c8ddef5",
+    "workspaceId": "6d437ead-a5f5-4d30-b7a3-1b7648e8834e",
+    "workflow": "my-app-worker"
+  },
   "modules": [
     {
       "type": "app",
