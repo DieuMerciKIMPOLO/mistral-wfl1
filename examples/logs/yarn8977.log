@@ -1,0 +1,21 @@
+26/12/19 21:22:14 INFO TaskSetManager: Starting task 41.0 in stage 3.0 (TID 418) (dn-04.corp.local, executor 3, partition 41, PROCESS_LOCAL, 9124 bytes)
+26/12/19 21:22:49 WARN UnsafeExternalSorter: Thread 142 spilling sort data of 1.2 GiB to disk (0 times so far)
+26/12/19 21:23:05 WARN MemoryStore: Not enough space to cache rdd_29_41 in memory! (computed 1.6 GiB so far)
+26/12/19 21:23:05 WARN BlockManager: Persisting block rdd_29_41 to disk instead.
+26/12/19 21:23:18 WARN YarnAllocator: Container from a bad node: container_e18_1797638400000_0043_01_000004 on host: dn-04.corp.local. Exit status: 137. Diagnostics: [2026-12-19 21:23:18.104]Container [pid=54812,containerID=container_e18_1797638400000_0043_01_000004] is running 1082130432B beyond the 'PHYSICAL' memory limit. Current usage: 9.0 GB of 8.0 GB physical memory used; 11.4 GB of 16.8 GB virtual memory used. Killing container.
+Dump of the process-tree for container_e18_1797638400000_0043_01_000004 :
+	|- PID PPID PGRPID SESSID CMD_LINE_RATIO STMEM_RSS_BYTES(KB) VMEM_USED_BYTES(KB) CMD_LINE
+	|- 54812 54810 54812 54812 (bash) 0.0 1840 116840 /bin/bash -c /usr/lib/jvm/java-11/bin/java -server -Xmx6144m ...
+	|- 54829 54812 54812 54812 (java) 0.72 6048192 8412904 /usr/lib/jvm/java-11/bin/java -server -Xmx6144m -Djava.io.tmpdir=... org.apache.spark.executor.YarnCoarseGrainedExecutorBackend
+	|- 54988 54829 54812 54812 (python3) 0.41 3394200 3512480 /opt/conda/envs/pyspark311/bin/python3 -m pyspark.daemon
+26/12/19 21:23:18 ERROR YarnClusterScheduler: Lost executor 3 on dn-04.corp.local: Container from a bad node: container_e18_1797638400000_0043_01_000004 on host: dn-04.corp.local. Exit status: 137.
+26/12/19 21:23:18 WARN TaskSetManager: Lost task 41.0 in stage 3.0 (TID 418) (dn-04.corp.local executor 3): ExecutorLostFailure (executor 3 exited caused by one of the running tasks) Reason: Container from a bad node: container_e18_1797638400000_0043_01_000004 on host: dn-04.corp.local. Exit status: 137.
+26/12/19 21:23:18 INFO DAGScheduler: Executor lost: 3 (epoch 1)
+26/12/19 21:23:18 INFO BlockManagerMasterEndpoint: Trying to remove executor 3 from BlockManagerMaster.
+26/12/19 21:23:19 INFO TaskSetManager: Starting task 41.1 in stage 3.0 (TID 452) (dn-08.corp.local, executor 5, partition 41, ANY, 9124 bytes)
+26/12/19 21:23:54 ERROR YarnClusterScheduler: Lost executor 5 on dn-08.corp.local: Container killed by YARN for exceeding memory limits. 9.3 GB of 8.0 GB physical memory used. Consider boosting spark.executor.memoryOverhead or increasing yarn.nodemanager.vmem-check-enabled=false.
+26/12/19 21:23:54 WARN TaskSetManager: Lost task 41.1 in stage 3.0 (TID 452) (dn-08.corp.local executor 5): ExecutorLostFailure (executor 5 exited caused by one of the running tasks) Reason: Container killed by YARN for exceeding memory limits.
+...
+26/12/19 21:25:12 ERROR TaskSetManager: Task 41 in stage 3.0 failed 4 times; aborting job
+26/12/19 21:25:12 INFO DAGScheduler: ResultStage 3 (collect at /srv/jobs/scoring_clients.py:204) failed in 178.402 s due to Job aborted due to stage failure: Task 41 in stage 3.0 failed 4 times, most recent failure: Lost task 41.3 in stage 3.0 (TID 491) (dn-02.corp.local executor 9): ExecutorLostFailure
+26/12/19 21:25:12 INFO ApplicationMaster: Final app status: FAILED, exitCode: 15, (reason: User class threw exception: org.apache.spark.SparkException: Job aborted due to stage failure...)

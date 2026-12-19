@@ -26,6 +26,7 @@ Confidence = Literal["low", "medium", "high"]
 
 _MAX_SOURCE_CHARS = 100_000
 _MAX_RECORDS = 500
+_MAX_LOG_FILES = 100
 _MAX_REPO_FILES = 5
 _MAX_REPO_FILE_CHARS = 20_000
 _MAX_PROMPT_CHARS = 60_000
@@ -34,8 +35,9 @@ _MAX_PROMPT_CHARS = 60_000
 class SparkLogFixInput(BaseModel):
     """Input accepted by the SparkLog Fix workflow."""
 
-    run_id: str = Field(min_length=1, max_length=128)
+    run_id: str | None = Field(default=None, min_length=1, max_length=128)
     log_paths: list[str] = Field(default_factory=list)
+    logs_directory: str | None = None
     inline_logs: dict[str, str] = Field(default_factory=dict)
     repository_path: str | None = None
     report_path: str | None = None
@@ -45,8 +47,8 @@ class SparkLogFixInput(BaseModel):
 
     @model_validator(mode="after")
     def _has_log_source(self) -> SparkLogFixInput:
-        if not self.log_paths and not self.inline_logs:
-            raise ValueError("Provide at least one log path or inline log")
+        if not self.log_paths and not self.logs_directory and not self.inline_logs:
+            raise ValueError("Provide a log path, logs directory or inline log")
         return self
 
 
@@ -177,6 +179,34 @@ _RULES: list[tuple[str, str, Severity, Confidence]] = [
     ),
 ]
 
+_SOLUTIONS = {
+    "Mémoire insuffisante sur un executor Spark (OOM).": (
+        "Augmenter spark.executor.memory et vérifier les fuites mémoire."
+    ),
+    "Fichier ou chemin d'entrée manquant ou inaccessible.": (
+        "Vérifier le chemin d'entrée, les permissions et la présence du fichier."
+    ),
+    "Dépendance Python manquante ou incompatibilité d'environnement.": (
+        "Installer la dépendance Python dans l'environnement des workers."
+    ),
+    "Erreur de schéma ou de colonne dans le traitement PySpark.": (
+        "Vérifier le schéma, les noms de colonnes et la version du job."
+    ),
+    "Erreur du worker Python PySpark.": (
+        "Vérifier la version Python et la configuration des workers PySpark."
+    ),
+    "Problème de connectivité réseau entre les nœuds Spark.": (
+        "Vérifier la connectivité réseau et la configuration Spark entre les nœuds."
+    ),
+    "Déséquilibre probable des tasks ou task lente.": (
+        "Rééquilibrer les données et ajuster le partitionnement Spark."
+    ),
+    "Échec d'une task ou d'un job Spark ; cause à préciser.": (
+        "Analyser la première erreur et les logs du driver et des executors."
+    ),
+}
+_DEFAULT_SOLUTION = "Analyser la première erreur et les logs associés."
+
 
 def mask_text(text: str) -> str:
     """Redact credentials, bearer tokens and email addresses from log or source text."""
@@ -227,17 +257,136 @@ def _evidence(record: dict) -> dict:
     }
 
 
+def _last_log_date(records: list[dict]) -> str:
+    """Return the date of the last timestamped record in a log file."""
+
+    for record in reversed(records):
+        if record.get("timestamp"):
+            return record["timestamp"]
+    return "Non daté"
+
+
+def _summarize_logs(collection: dict) -> list[dict]:
+    """Build one Okay/KO summary row per log source."""
+
+    records = collection.get("records", [])
+    sources = list(collection.get("sources", []))
+    source_errors = collection.get("source_errors", {})
+    for source in source_errors:
+        if source not in sources:
+            sources.append(source)
+
+    summaries: list[dict] = []
+    for source in sources:
+        source_records = [record for record in records if record["source"] == source]
+        if source in source_errors:
+            summaries.append(
+                {
+                    "date": "Non daté",
+                    "source": source,
+                    "status": "KO",
+                    "cause": f"Lecture impossible : {source_errors[source]}",
+                    "solution": "Vérifier le chemin, les permissions et le format du log.",
+                }
+            )
+            continue
+        if not source_records:
+            summaries.append(
+                {
+                    "date": "Non daté",
+                    "source": source,
+                    "status": "KO",
+                    "cause": "Log vide ou sans enregistrement exploitable.",
+                    "solution": "Vérifier le fichier et son format.",
+                }
+            )
+            continue
+
+        error_records = [record for record in source_records if _is_error(record)]
+        if not error_records:
+            summaries.append(
+                {
+                    "date": _last_log_date(source_records),
+                    "source": source,
+                    "status": "Okay",
+                    "cause": "—",
+                    "solution": "—",
+                }
+            )
+            continue
+
+        cause = None
+        for record in error_records:
+            for pattern, rule_cause, _severity, _confidence in _RULES:
+                if re.search(pattern, record["message"], re.IGNORECASE):
+                    cause = rule_cause
+                    break
+            if cause is not None:
+                break
+        if cause is None:
+            cause = "Erreur PySpark détectée, mais aucun pattern connu ne correspond."
+        summaries.append(
+            {
+                "date": _last_log_date(source_records),
+                "source": source,
+                "status": "KO",
+                "cause": cause,
+                "solution": _SOLUTIONS.get(cause, _DEFAULT_SOLUTION),
+            }
+        )
+    return summaries
+
+
 @workflows.activity()
-async def collect_logs(log_paths: list[str], inline_logs: dict[str, str]) -> dict:
-    """Read local log files and inline logs, returning bounded normalized records."""
+async def collect_logs(
+    log_paths: list[str], inline_logs: dict[str, str], logs_directory: str | None = None
+) -> dict:
+    """Read log files, a logs directory and inline logs into bounded records."""
 
     records: list[dict] = []
     errors: list[str] = []
     sources: list[str] = []
+    source_errors: dict[str, str] = {}
     sources_to_read = [(path, None) for path in log_paths]
-    sources_to_read.extend(inline_logs.items())
 
+    if logs_directory:
+        directory = Path(logs_directory)
+        if not directory.is_dir():
+            message = "répertoire introuvable ou inaccessible"
+            errors.append(f"{logs_directory}: {message}")
+            source_errors[logs_directory] = message
+        else:
+            try:
+                directory_files = sorted(
+                    (
+                        path
+                        for path in directory.iterdir()
+                        if path.is_file() and not path.name.startswith(".")
+                    ),
+                    key=lambda path: path.name,
+                )
+            except OSError as exc:
+                message = f"{type(exc).__name__}: {exc}"
+                errors.append(f"{logs_directory}: {message}")
+                source_errors[logs_directory] = message
+            else:
+                if not directory_files:
+                    message = "aucun fichier de log dans le répertoire"
+                    errors.append(f"{logs_directory}: {message}")
+                    source_errors[logs_directory] = message
+                else:
+                    sources_to_read.extend(
+                        (str(path), None) for path in directory_files[:_MAX_LOG_FILES]
+                    )
+                    if len(directory_files) > _MAX_LOG_FILES:
+                        errors.append(f"Nombre de fichiers de log limité à {_MAX_LOG_FILES}")
+
+    sources_to_read.extend(inline_logs.items())
+    seen_sources: set[str] = set()
     for source, inline_text in sources_to_read:
+        if source in seen_sources:
+            continue
+        seen_sources.add(source)
         try:
             text = (
                 inline_text
@@ -246,6 +395,7 @@ async def collect_logs(log_paths: list[str], inline_logs: dict[str, str]) -> dic
             )
         except (OSError, UnicodeError) as exc:
             errors.append(f"{source}: {type(exc).__name__}")
+            source_errors[source] = f"{type(exc).__name__}: {exc}"
             continue
 
         if len(text) > _MAX_SOURCE_CHARS:
@@ -260,7 +410,14 @@ async def collect_logs(log_paths: list[str], inline_logs: dict[str, str]) -> dic
                 break
             records.append(_parse_record(source, line_number, line))
 
-    return {"records": records, "errors": errors, "sources": sources}
+    collection = {
+        "records": records,
+        "errors": errors,
+        "sources": sources,
+        "source_errors": source_errors,
+    }
+    collection["log_summaries"] = _summarize_logs(collection)
+    return collection
 
 
 @workflows.activity()
@@ -458,7 +615,39 @@ def _safe_filename(run_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", run_id).strip("._") or "run"
 
 
-def _render_markdown(run_id: str, diagnosis: dict) -> str:
+def _table_cell(value: object) -> str:
+    """Keep dynamic log values inside a single Markdown table cell."""
+
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
+def _render_log_table(collection: dict) -> list[str]:
+    lines = [
+        "## Synthèse des logs",
+        "",
+        "| Date | Log | Statut | Cause | Solution |",
+        "|---|---|---|---|---|",
+    ]
+    summaries = collection.get("log_summaries", [])
+    if not summaries:
+        summaries = [
+            {
+                "date": "Non daté",
+                "source": "—",
+                "status": "KO",
+                "cause": "Aucun log collecté.",
+                "solution": "Fournir un répertoire, un fichier ou un log inline.",
+            }
+        ]
+    for item in summaries:
+        lines.append(
+            f"| {_table_cell(item['date'])} | `{_table_cell(item['source'])}` | "
+            f"{item['status']} | {_table_cell(item['cause'])} | {_table_cell(item['solution'])} |"
+        )
+    return lines
+
+
+def _render_markdown(run_id: str, diagnosis: dict, collection: dict | None = None) -> str:
     lines = [
         f"# SparkLog Fix — {run_id}",
         "",
@@ -467,17 +656,23 @@ def _render_markdown(run_id: str, diagnosis: dict) -> str:
         f"- **Confiance :** {diagnosis['confidence']}",
         f"- **Source :** {diagnosis['analysis_source']}",
         "",
-        "## Résumé",
-        "",
-        diagnosis["summary"],
-        "",
-        "## Cause probable",
-        "",
-        diagnosis["cause"],
-        "",
-        "## Preuves",
-        "",
     ]
+    lines.extend(_render_log_table(collection or {}))
+    lines.extend(
+        [
+            "",
+            "## Résumé",
+            "",
+            diagnosis["summary"],
+            "",
+            "## Cause probable",
+            "",
+            diagnosis["cause"],
+            "",
+            "## Preuves",
+            "",
+        ]
+    )
     evidence = diagnosis.get("evidence", [])
     if evidence:
         for item in evidence:
@@ -537,7 +732,7 @@ async def generate_report(
     markdown_path.parent.mkdir(parents=True, exist_ok=True)
     json_path = markdown_path.with_suffix(".json")
 
-    markdown = _render_markdown(run_id, diagnosis)
+    markdown = _render_markdown(run_id, diagnosis, collection)
     markdown_path.write_text(markdown, encoding="utf-8")
     payload = {
         "run_id": run_id,
@@ -546,6 +741,7 @@ async def generate_report(
             "sources": collection.get("sources", []),
             "errors": collection.get("errors", []),
             "record_count": len(collection.get("records", [])),
+            "log_summaries": collection.get("log_summaries", []),
         },
     }
     json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -675,7 +871,8 @@ async def build_output(
 class SparkLogFixWorkflow:
     @workflows.workflow.entrypoint
     async def run(self, data: SparkLogFixInput) -> ChatAssistantWorkflowOutput:
-        collection = await collect_logs(data.log_paths, data.inline_logs)
+        run_id = data.run_id or f"run-{workflows.workflow.uuid4()}"
+        collection = await collect_logs(data.log_paths, data.inline_logs, data.logs_directory)
         rule = await diagnose_with_rules(collection)
         repository = {"files": [], "errors": []}
         if data.repository_path:
@@ -686,6 +883,6 @@ class SparkLogFixWorkflow:
             llm_result = await analyze_with_llm(collection, repository, data.model)
 
         diagnosis = await merge_diagnosis(rule, llm_result, collection)
-        report = await generate_report(data.run_id, diagnosis, collection, data.report_path)
-        notifications = await send_notifications(data.run_id, diagnosis, report, data.notify)
-        return await build_output(data.run_id, diagnosis, report, notifications)
+        report = await generate_report(run_id, diagnosis, collection, data.report_path)
+        notifications = await send_notifications(run_id, diagnosis, report, data.notify)
+        return await build_output(run_id, diagnosis, report, notifications)

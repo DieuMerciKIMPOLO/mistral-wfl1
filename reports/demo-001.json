@@ -1,0 +1,28 @@
+{
+  "run_id": "demo-001",
+  "diagnosis": {
+    "summary": "Mémoire insuffisante sur un executor Spark (OOM). Première erreur : 2026-01-01T00:00:00Z ERROR Executor: java.lang.OutOfMemoryError: Java heap space",
+    "cause": "Mémoire insuffisante sur un executor Spark (OOM).",
+    "severity": "critical",
+    "confidence": "high",
+    "evidence": [
+      {
+        "source": "driver.log",
+        "line": 1,
+        "timestamp": "2026-01-01T00:00:00Z",
+        "message": "2026-01-01T00:00:00Z ERROR Executor: java.lang.OutOfMemoryError: Java heap space"
+      }
+    ],
+    "analysis_source": "rules",
+    "patch": null,
+    "status": "diagnosis_only",
+    "errors": []
+  },
+  "collection": {
+    "sources": [
+      "driver.log"
+    ],
+    "errors": [],
+    "record_count": 1
+  }
+}

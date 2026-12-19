@@ -1,0 +1,40 @@
+26/12/19 22:01:21 INFO ApplicationMaster: ApplicationAttemptId: appattempt_1797638400000_1284_000001
+26/12/19 22:01:21 INFO SecurityManager: Changing view acls to: svc_etl,spark
+26/12/19 22:01:22 INFO PythonRunner: Launching Python process: /opt/cloudera/parcels/ANACONDA/envs/cdp_py310/bin/python3 gold_fact_transactions.py --env prod --run-date 2026-12-19
+26/12/19 22:01:24 INFO SparkContext: Running Spark version 3.4.1.3.4.7190.0-1
+26/12/19 22:01:24 INFO SparkContext: Submitted application: CDP_GOLD_FACT_TRANSACTIONS_20261219
+26/12/19 22:01:24 INFO Utils: Successfully started service 'sparkDriver' on port 42108.
+26/12/19 22:01:25 INFO JettyUtils: Start Jetty 0.0.0.0:0 for SparkUI
+26/12/19 22:01:25 INFO Utils: Successfully started service 'SparkUI' on port 39812.
+26/12/19 22:01:25 INFO SparkAtlasEventTracker: Atlas Spark hook enabled. Initializing AtlasClientV2 for endpoint(s): [https://cdp-mst-01.cdp.corp.local:31443]
+26/12/19 22:01:26 INFO AtlasHook: Created AtlasHook for service: spark
+26/12/19 22:01:26 INFO YarnRMClient: Registering the ApplicationMaster
+26/12/19 22:01:26 INFO YarnAllocator: Will request 10 executor container(s), each with 4 core(s) and 14336 MB memory (including 2048 MB of overhead)
+26/12/19 22:01:26 INFO YarnAllocator: Submitted 10 unlocalized container requests.
+26/12/19 22:01:28 INFO YarnAllocator: Launching container container_e24_1797638400000_1284_01_000002 on host cdp-wrk-03.cdp.corp.local for executor with ID 1
+26/12/19 22:01:28 INFO YarnAllocator: Launching container container_e24_1797638400000_1284_01_000003 on host cdp-wrk-11.cdp.corp.local for executor with ID 2
+... (executors 3 à 10 lancés) ...
+26/12/19 22:01:31 INFO EventLoggingListener: Logging events to hdfs://nameservice1/user/spark/spark3ApplicationHistory/application_1797638400000_1284
+26/12/19 22:01:32 INFO HiveConf: Found configuration file file:/yarn/nm/usercache/svc_etl/appcache/application_1797638400000_1284/container_e24_1797638400000_1284_01_000001/__spark_conf__/__hadoop_conf__/hive-site.xml
+26/12/19 22:01:32 INFO HiveMetaStoreClient: Trying to connect to metastore with URI thrift://cdp-mst-01.cdp.corp.local:9083
+26/12/19 22:01:32 INFO HiveMetaStoreClient: Opened a connection to metastore, current connections: 1
+26/12/19 22:01:33 INFO RangerBasePlugin: Created PolicyRefresher(serviceName=cm_hive)-1 for service type hive
+26/12/19 22:01:33 INFO PolicyRefresher: PolicyRefresher(serviceName=cm_hive)-1: found updated version. lastKnownVersion=-1; newVersion=412
+26/12/19 22:01:34 INFO SparkCatalog: Loading Iceberg catalog 'iceberg_catalog' (type=hive, warehouse=hdfs://nameservice1/warehouse/tablespace/managed/hive)
+26/12/19 22:01:35 INFO RangerHiveAuthorizer: Checked access [SELECT] on [silver_finance.transactions_raw] for user [svc_etl] -> ALLOWED (policyId=1084)
+26/12/19 22:01:36 INFO BaseMetastoreTableOperations: Refreshing table metadata from new version: hdfs://nameservice1/warehouse/tablespace/managed/hive/silver_finance.db/transactions_raw/metadata/00142-b1c8e2a9-91f2-4d30-a111-6c8f320491aa.metadata.json
+26/12/19 22:01:37 INFO SparkContext: Starting job: insertInto at gold_fact_transactions.py:194
+26/12/19 22:01:37 INFO DAGScheduler: Got job 0 (insertInto at gold_fact_transactions.py:194) with 240 output partitions
+26/12/19 22:01:38 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (cdp-wrk-03.cdp.corp.local, executor 1, partition 0, NODE_LOCAL, 11284 bytes)
+26/12/19 22:03:49 INFO AdaptiveSparkPlanExec: AQE coalesced 400 shuffle partitions into 64 partitions (target size: 128.0 MiB)
+26/12/19 22:03:49 INFO AdaptiveSparkPlanExec: AQE skewed join optimization applied on stage 1 (3 skewed partitions split into 12 sub-partitions)
+26/12/19 22:05:58 INFO RangerHiveAuthorizer: Checked access [INSERT] on [gold_finance.fact_transactions] for user [svc_etl] -> ALLOWED (policyId=1089)
+26/12/19 22:06:02 INFO SnapshotProducer: Committed snapshot 8491028471920384712 (append)
+26/12/19 22:06:02 INFO BaseMetastoreTableOperations: Successfully committed to table gold_finance.fact_transactions in 614 ms
+26/12/19 22:06:03 INFO SparkContext: Job 0 finished: insertInto at gold_fact_transactions.py:194, took 266.120441 s
+26/12/19 22:06:04 WARN SparkAtlasEventTracker: Atlas entity creation took 1420 ms (threshold: 1000 ms) for process [CDP_GOLD_FACT_TRANSACTIONS_20261219]
+26/12/19 22:06:05 INFO AtlasHook: Notification sent to Kafka topic ATLAS_HOOK (partition=0, offset=981244)
+26/12/19 22:06:06 INFO ApplicationMaster: Final app status: SUCCEEDED, exitCode: 0
+26/12/19 22:06:06 INFO YarnRMClient: Unregistering ApplicationMaster with SUCCEEDED
+26/12/19 22:06:07 INFO YarnRMClient: Deleting staging directory hdfs://nameservice1/user/svc_etl/.sparkStaging/application_1797638400000_1284
+26/12/19 22:06:08 INFO SparkContext: Successfully stopped SparkContext

@@ -1,0 +1,6 @@
+26/12/19 22:08:01 ERROR Client: Failed to get block locations. Exceptions are:
+org.apache.hadoop.ipc.RemoteException(org.apache.hadoop.security.token.SecretManager$InvalidToken): token (HDFS_DELEGATION_TOKEN owner=svc_etl/edge-01.cdp.corp.local@CDP.CORP.LOCAL, renewer=yarn, issueDate=1797627675102, maxDate=1798232475102, sequenceNumber=4821001, masterKeyId=1840) can't be found in cache
+	at org.apache.hadoop.ipc.Client.getRpcResponse(Client.java:1612)
+26/12/19 22:08:01 ERROR YarnClientSchedulerBackend: Error communicating with YarnRM
+javax.security.sasl.SaslException: GSS initiate failed [Caused by GSSException: No valid credentials provided (Mechanism level: Failed to find any Kerberos tgt)]
+	at com.sun.security.sasl.gsskerb.GssKrb5Client.evaluateChallenge(GssKrb5Client.java:211)

@@ -1,12 +1,12 @@
 # SparkLog Fix
 
-SparkLog Fix est un workflow Mistral Workflows qui analyse les logs d’un traitement **PySpark**, propose une cause probable et un patch, puis génère un rapport **Markdown et JSON**.
+SparkLog Fix est un workflow Mistral Workflows qui analyse les logs d’un traitement **PySpark**, propose une cause probable et un patch, puis génère un rapport **Markdown et JSON** avec un tableau de statut par log.
 
 Le patch est toujours une **proposition** : il n’est jamais appliqué automatiquement et reste en attente de validation humaine.
 
 ## Fonctionnalités
 
-- collecte de logs Spark driver/executors depuis des fichiers locaux ou de logs inline ;
+- collecte de logs Spark driver/executors depuis des fichiers locaux, un répertoire ou des logs inline ;
 - normalisation, corrélation des identifiants Spark et masquage des secrets ;
 - diagnostic initial par règles PySpark, puis analyse structurée par LLM ;
 - proposition de patch avec diff, fichiers impactés, tests, risques et retour arrière ;
@@ -17,7 +17,7 @@ Le patch est toujours une **proposition** : il n’est jamais appliqué automati
 ## Architecture
 
 ```text
-Logs Spark / logs inline
+Logs Spark / répertoire / logs inline
 → collect_logs
 → diagnose_with_rules
 → read_repository_context (optionnel)
@@ -75,10 +75,34 @@ Pour un test sans fichier, utiliser `inline_logs` :
 }
 ```
 
+## Lecture d’un répertoire de logs
+
+Des exemples sont fournis dans `examples/logs/` : un log `KO` avec une erreur OOM et un log `Okay`. Tu peux remplacer ces fichiers ou indiquer ton propre répertoire avec `logs_directory` :
+
+```json
+{
+  "logs_directory": "examples/logs",
+  "use_llm": true,
+  "model": "mistral-large-latest",
+  "notify": false
+}
+```
+
+Cet exemple utilise le modèle `mistral-large-latest`. Pour un test hors ligne sans appel LLM, conserve `use_llm: false`. Le champ `run_id` est facultatif : s’il est absent, le workflow génère automatiquement un identifiant `run-<UUID>`.
+
+Le rapport contient un tableau **`Date | Log | Statut | Cause | Solution`** avec une ligne par fichier :
+
+- `Okay` si aucune erreur n’est détectée ;
+- `KO` si une erreur est détectée, avec la cause et une solution dans les colonnes correspondantes ;
+- la date correspond au dernier enregistrement daté du fichier, ou `Non daté` si aucun timestamp n’est présent.
+
+La lecture du répertoire n’est pas récursive et est limitée à 100 fichiers.
+
 Champs principaux :
 
-- `run_id` : identifiant du job analysé ;
+- `run_id` : identifiant du job analysé ; généré automatiquement sous la forme `run-<UUID>` s’il est absent ;
 - `log_paths` : fichiers de logs locaux ;
+- `logs_directory` : répertoire contenant les fichiers de logs à analyser ;
 - `inline_logs` : association nom de source → contenu des logs ;
 - `repository_path` : dépôt PySpark à lire pour contextualiser le patch ;
 - `report_path` : chemin du rapport Markdown ; le JSON est écrit à côté avec l’extension `.json` ;

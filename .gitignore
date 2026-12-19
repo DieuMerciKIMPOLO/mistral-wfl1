@@ -39,6 +39,8 @@ __pycache__/
 # Logs (directories root-only: a bare name also hides same-named source dirs at any depth)
 /logs/
 *.log
+# Keep the SparkLog Fix examples versioned.
+!examples/logs/*.log
 
 # Nx
 .nx

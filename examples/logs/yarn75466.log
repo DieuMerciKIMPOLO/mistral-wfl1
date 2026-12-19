@@ -1,0 +1,24 @@
+26/12/19 21:31:04 ERROR Executor: Exception in task 17.0 in stage 2.0 (TID 182)
+org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  File "/data1/hadoop/yarn/local/usercache/etl_prod/appcache/application_1797638400000_0044/container_e18_1797638400000_0044_01_000003/pyspark.zip/pyspark/worker.py", line 1247, in main
+    process()
+  File "/data1/hadoop/yarn/local/usercache/etl_prod/appcache/application_1797638400000_0044/container_e18_1797638400000_0044_01_000003/pyspark.zip/pyspark/worker.py", line 1239, in process
+    serializer.dump_stream(out_iter, outfile)
+  File "/data1/hadoop/yarn/local/usercache/etl_prod/appcache/application_1797638400000_0044/container_e18_1797638400000_0044_01_000003/pyspark.zip/pyspark/sql/pandas/serializers.py", line 470, in dump_stream
+    return ArrowStreamSerializer.dump_stream(self, init_stream_yield_batches(), stream)
+  File "/srv/jobs/enrich_geo.py", line 87, in parse_payload
+    return float(json.loads(raw)["geo"]["lat"])
+KeyError: 'geo'
+
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.handlePythonException(PythonRunner.scala:572)
+	at org.apache.spark.sql.execution.python.BasePythonUDFRunner$$anon$1.read(PythonUDFRunner.scala:94)
+	at org.apache.spark.sql.execution.python.BasePythonUDFRunner$$anon$1.read(PythonUDFRunner.scala:75)
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:525)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage2.processNext(Unknown Source)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:620)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+26/12/19 21:31:04 WARN TaskSetManager: Lost task 17.0 in stage 2.0 (TID 182) (dn-06.corp.local executor 2): org.apache.spark.api.python.PythonException: ... KeyError: 'geo'
+26/12/19 21:31:06 ERROR TaskSetManager: Task 17 in stage 2.0 failed 4 times; aborting job
+26/12/19 21:31:06 INFO ApplicationMaster: Unregistering ApplicationMaster with FAILED (diag message: User application exited with status 1)

@@ -1,0 +1,59 @@
+26/12/19 21:10:10 INFO SignalUtils: Registered signal handler for TERM
+26/12/19 21:10:10 INFO SignalUtils: Registered signal handler for HUP
+26/12/19 21:10:10 INFO SignalUtils: Registered signal handler for INT
+26/12/19 21:10:10 INFO ApplicationMaster: Preparing Local resources
+26/12/19 21:10:11 INFO ApplicationMaster: ApplicationAttemptId: appattempt_1797638400000_0042_000001
+26/12/19 21:10:11 INFO ApplicationMaster: Starting the user application in a separate Thread
+26/12/19 21:10:11 INFO ApplicationMaster: Waiting for spark context initialization...
+26/12/19 21:10:12 INFO PythonRunner: Launching Python process: /opt/conda/envs/pyspark311/bin/python3 etl_ventes.py --date 2026-12-19
+26/12/19 21:10:14 INFO SparkContext: Submitted application: ETL_Ventes_Quotidien_2026-12-19
+26/12/19 21:10:14 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users with view permissions: etl_prod; users with modify permissions: etl_prod
+26/12/19 21:10:15 INFO Utils: Successfully started service 'sparkDriver' on port 38127.
+26/12/19 21:10:15 INFO SparkEnv: Registering MapOutputTracker
+26/12/19 21:10:15 INFO SparkEnv: Registering BlockManagerMaster
+26/12/19 21:10:15 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/19 21:10:15 INFO DiskBlockManager: Created local directory at /data1/hadoop/yarn/local/usercache/etl_prod/appcache/application_1797638400000_0042/blockmgr-77c3a8d1
+26/12/19 21:10:15 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/19 21:10:16 INFO YarnRMClient: Registering the ApplicationMaster
+26/12/19 21:10:16 INFO YarnAllocator: Will request 6 executor container(s), each with 4 core(s) and 10240 MB memory (including 2048 MB of overhead)
+26/12/19 21:10:16 INFO YarnAllocator: Submitted 6 unlocalized container requests.
+26/12/19 21:10:16 INFO ApplicationMaster: Started progress reporter thread with (heartbeat : 3000, initial allocation : 200) intervals
+26/12/19 21:10:17 INFO YarnAllocator: Launching container container_e18_1797638400000_0042_01_000002 on host dn-03.corp.local for executor with ID 1 for ResourceProfileId 0
+26/12/19 21:10:17 INFO YarnAllocator: Launching container container_e18_1797638400000_0042_01_000003 on host dn-07.corp.local for executor with ID 2 for ResourceProfileId 0
+26/12/19 21:10:18 INFO YarnAllocator: Launching container container_e18_1797638400000_0042_01_000004 on host dn-02.corp.local for executor with ID 3 for ResourceProfileId 0
+26/12/19 21:10:18 INFO YarnAllocator: Launching container container_e18_1797638400000_0042_01_000005 on host dn-09.corp.local for executor with ID 4 for ResourceProfileId 0
+26/12/19 21:10:19 INFO YarnAllocator: Launching container container_e18_1797638400000_0042_01_000006 on host dn-05.corp.local for executor with ID 5 for ResourceProfileId 0
+26/12/19 21:10:19 INFO YarnAllocator: Launching container container_e18_1797638400000_0042_01_000007 on host dn-11.corp.local for executor with ID 6 for ResourceProfileId 0
+26/12/19 21:10:21 INFO YarnClusterSchedulerBackend$YarnDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (10.42.10.23:44812) with ID 1, ResourceProfileId 0
+26/12/19 21:10:21 INFO BlockManagerMasterEndpoint: Registering block manager dn-03.corp.local:39204 with 4.1 GiB RAM, BlockManagerId(1, dn-03.corp.local, 39204, None)
+... (executors 2 à 6 enregistrés) ...
+26/12/19 21:10:24 INFO YarnClusterScheduler: YarnClusterScheduler.postStartHook done
+26/12/19 21:10:24 INFO EventLoggingListener: Logging events to hdfs://ha-cluster/spark-history/application_1797638400000_0042
+26/12/19 21:10:25 INFO SharedState: Setting hive.metastore.warehouse.dir ('/user/hive/warehouse') to the value of spark.sql.warehouse.dir.
+26/12/19 21:10:26 INFO HiveUtils: Initializing HiveMetastoreConnection version 2.3.9 using Spark classes.
+26/12/19 21:10:28 INFO FileSourceStrategy: Pushed Filters: IsNotNull(date_vente), EqualTo(date_vente,2026-12-19)
+26/12/19 21:10:28 INFO FileSourceStrategy: Post-Scan Filters: isnotnull(date_vente#12),(date_vente#12 = 2026-12-19)
+26/12/19 21:10:29 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 214.6 KiB, free 2.3 GiB)
+26/12/19 21:10:29 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 31.8 KiB, free 2.3 GiB)
+26/12/19 21:10:30 INFO SparkContext: Starting job: parquet at /srv/jobs/etl_ventes.py:148
+26/12/19 21:10:30 INFO DAGScheduler: Registering RDD 4 (parquet at /srv/jobs/etl_ventes.py:148) as input to shuffle 0
+26/12/19 21:10:30 INFO DAGScheduler: Got job 0 (parquet at /srv/jobs/etl_ventes.py:148) with 120 output partitions
+26/12/19 21:10:30 INFO DAGScheduler: Final stage: ResultStage 1 (parquet at /srv/jobs/etl_ventes.py:148)
+26/12/19 21:10:30 INFO DAGScheduler: Submitting ShuffleMapStage 0 (MapPartitionsRDD[4] at parquet at /srv/jobs/etl_ventes.py:148), which has no missing parents
+26/12/19 21:10:31 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (dn-03.corp.local, executor 1, partition 0, NODE_LOCAL, 7842 bytes)
+26/12/19 21:10:31 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (dn-07.corp.local, executor 2, partition 1, NODE_LOCAL, 7842 bytes)
+26/12/19 21:11:18 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 47210 ms on dn-03.corp.local (executor 1) (1/120)
+...
+26/12/19 21:12:41 INFO TaskSetManager: Finished task 119.0 in stage 0.0 (TID 119) in 31024 ms on dn-11.corp.local (executor 6) (120/120)
+26/12/19 21:12:41 INFO DAGScheduler: ShuffleMapStage 0 (parquet at /srv/jobs/etl_ventes.py:148) finished in 130.892 s
+26/12/19 21:12:42 INFO AdaptiveSparkPlanExec: AQE coalesced 200 shuffle partitions into 48 partitions (target size: 128.0 MiB)
+26/12/19 21:12:42 INFO DAGScheduler: Submitting ResultStage 1 (MapPartitionsRDD[12] at parquet at /srv/jobs/etl_ventes.py:148)
+26/12/19 21:14:46 INFO FileFormatWriter: Write Job 6c2f921a-4b9c-49e2-b2f1-828b29e203d1 committed. Elapsed time: 124108 ms.
+26/12/19 21:14:47 INFO DAGScheduler: ResultStage 1 (parquet at /srv/jobs/etl_ventes.py:148) finished in 124.751 s
+26/12/19 21:14:47 INFO SparkContext: Job 0 finished: parquet at /srv/jobs/etl_ventes.py:148, took 257.419283 s
+26/12/19 21:14:48 INFO ApplicationMaster: Final app status: SUCCEEDED, exitCode: 0
+26/12/19 21:14:48 INFO SparkContext: Invoking stop() from shutdown hook
+26/12/19 21:14:49 INFO YarnRMClient: Unregistering ApplicationMaster with SUCCEEDED
+26/12/19 21:14:49 INFO YarnRMClient: Deleting staging directory hdfs://ha-cluster/user/etl_prod/.sparkStaging/application_1797638400000_0042
+26/12/19 21:14:50 INFO SparkContext: Successfully stopped SparkContext
+26/12/19 21:14:50 INFO ApplicationMaster: Shutdown hook called

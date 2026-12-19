@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "enrich_geo.py", line 142, in <module>
+    df.write.mode("overwrite").parquet(output_path)
+  File "/data2/hadoop/yarn/local/.../pyspark.zip/pyspark/sql/readwriter.py", line 1721, in parquet
+    self._jwrite.parquet(path)
+  File "/data2/hadoop/yarn/local/.../py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+    return_value = get_return_value(
+py4j.protocol.Py4JJavaError: An error occurred while calling o98.parquet.
+: org.apache.spark.SparkException: Job aborted due to stage failure: Task 17 in stage 2.0 failed 4 times, most recent failure: Lost task 17.3 in stage 2.0 (TID 197) (dn-10.corp.local executor 4): org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  ...
+  File "/srv/jobs/enrich_geo.py", line 87, in parse_payload
+    return float(json.loads(raw)["geo"]["lat"])
+KeyError: 'geo'

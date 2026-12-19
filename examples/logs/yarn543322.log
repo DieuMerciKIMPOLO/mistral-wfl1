@@ -1,0 +1,17 @@
+26/12/19 21:40:12 INFO ShuffleBlockFetcherIterator: Getting 182 (4.8 GiB) non-empty blocks including 14 (312.4 MiB) local and 28 (690.1 MiB) host-local and 140 (3.8 GiB) remote blocks
+26/12/19 21:40:44 WARN TransportChannelHandler: Exception in connection from dn-07.corp.local/10.42.10.27:7337
+io.netty.channel.ConnectTimeoutException: connection timed out: dn-07.corp.local/10.42.10.27:7337
+	at io.netty.channel.nio.NioEventLoop.connect(NioEventLoop.java:185)
+	at org.apache.spark.network.client.TransportClientFactory.createClient(TransportClientFactory.java:256)
+26/12/19 21:40:44 ERROR RetryingBlockFetcher: Exception while beginning fetch of 19 outstanding blocks (after 1 retries)
+java.io.IOException: Failed to connect to dn-07.corp.local/10.42.10.27:7337
+26/12/19 21:40:44 ERROR ShuffleBlockFetcherIterator: Failed to get block(s) from dn-07.corp.local:7337
+org.apache.spark.shuffle.FetchFailedException: Failed to connect to dn-07.corp.local/10.42.10.27:7337
+	at org.apache.spark.storage.ShuffleBlockFetcherIterator.throwFetchFailedException(ShuffleBlockFetcherIterator.scala:1239)
+26/12/19 21:40:44 WARN TaskSetManager: Lost task 92.0 in stage 4.0 (TID 612) (dn-01.corp.local executor 1): FetchFailed(BlockManagerId(2, dn-07.corp.local, 7337, None), shuffleId=1, mapIndex=31, mapId=411, reduceId=92, message=org.apache.spark.shuffle.FetchFailedException: ...)
+26/12/19 21:40:44 INFO DAGScheduler: Marking ResultStage 4 (saveAsTable at /srv/jobs/agg_clients.py:190) as failed due to a fetch failure from ShuffleMapStage 3
+26/12/19 21:40:44 INFO DAGScheduler: Resubmitting ShuffleMapStage 3 (groupBy at /srv/jobs/agg_clients.py:155) and ResultStage 4 due to fetch failure
+26/12/19 21:40:44 INFO MapOutputTrackerMaster: Removed all outputs for shuffle 1 on dn-07.corp.local
+26/12/19 21:40:45 INFO TaskSchedulerImpl: Adding task set 3.1 with 16 tasks (recomputing lost partitions from dn-07.corp.local)
+26/12/19 21:41:52 INFO DAGScheduler: ShuffleMapStage 3 (retry 1) finished in 67.120 s
+26/12/19 21:42:30 INFO DAGScheduler: ResultStage 4 (retry 1) finished in 37.904 s

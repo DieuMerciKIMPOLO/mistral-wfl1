@@ -1,0 +1,54 @@
+26/12/19 21:10:02 INFO SparkContext: Running Spark version 3.5.1
+26/12/19 21:10:02 INFO ResourceUtils: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 4, script: , vendor: , memory -> name: memory, amount: 8192, script: , vendor: , memoryOverhead -> name: memoryOverhead, amount: 2048, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: )
+26/12/19 21:10:03 INFO RMProxy: Connecting to ResourceManager at rm-prod-01.corp.local/10.42.10.11:8032
+26/12/19 21:10:03 INFO AHSProxy: Connecting to Application History server at hs-prod-01.corp.local/10.42.10.15:10200
+26/12/19 21:10:04 INFO Client: Requesting a new application from cluster with 12 NodeManagers
+26/12/19 21:10:04 INFO Configuration: resource-types.xml not found
+26/12/19 21:10:04 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/12/19 21:10:04 INFO Client: Verifying our application has not requested more than the maximum memory capability of the cluster (65536 MB per container)
+26/12/19 21:10:04 INFO Client: Will allocate AM container, with 6144 MB memory including 1024 MB overhead
+26/12/19 21:10:04 INFO Client: Setting up container launch context for our AM
+26/12/19 21:10:04 INFO Client: Setting up the launch environment for our AM container
+26/12/19 21:10:04 INFO Client: Preparing resources for our AM container
+26/12/19 21:10:05 INFO Client: Uploading resource file:/opt/spark/jars/__spark_libs__8472910423.zip -> hdfs://ha-cluster/user/etl_prod/.sparkStaging/application_1797638400000_0042/__spark_libs__8472910423.zip
+26/12/19 21:10:06 INFO Client: Uploading resource file:/opt/spark/python/lib/pyspark.zip -> hdfs://ha-cluster/user/etl_prod/.sparkStaging/application_1797638400000_0042/pyspark.zip
+26/12/19 21:10:06 INFO Client: Uploading resource file:/opt/spark/python/lib/py4j-0.10.9.7-src.zip -> hdfs://ha-cluster/user/etl_prod/.sparkStaging/application_1797638400000_0042/py4j-0.10.9.7-src.zip
+26/12/19 21:10:06 INFO Client: Uploading resource file:/srv/jobs/etl_ventes.py -> hdfs://ha-cluster/user/etl_prod/.sparkStaging/application_1797638400000_0042/etl_ventes.py
+26/12/19 21:10:06 INFO Client: Uploading resource file:/srv/jobs/deps/utils_pkg.zip -> hdfs://ha-cluster/user/etl_prod/.sparkStaging/application_1797638400000_0042/utils_pkg.zip
+26/12/19 21:10:07 INFO Client: Uploading resource file:/tmp/spark-conf-1797711007.zip -> hdfs://ha-cluster/user/etl_prod/.sparkStaging/application_1797638400000_0042/__spark_conf__.zip
+26/12/19 21:10:07 INFO Client: Submitting application application_1797638400000_0042 to ResourceManager
+26/12/19 21:10:07 INFO YarnClientImpl: Submitted application application_1797638400000_0042
+26/12/19 21:10:08 INFO Client: Application report for application_1797638400000_0042 (state: ACCEPTED)
+26/12/19 21:10:08 INFO Client:
+     client token: N/A
+     diagnostics: [Sat Dec 19 21:10:07 +0100 2026] Application is added to the scheduler and is not yet activated. Queue's AM resource limit: <memory:20480, vCores:10>.
+     ApplicationMaster host: N/A
+     ApplicationMaster RPC port: -1
+     queue: root.etl.prod
+     start time: 1797711007412
+     final status: UNDEFINED
+     tracking URL: http://rm-prod-01.corp.local:8088/proxy/application_1797638400000_0042/
+     user: etl_prod
+26/12/19 21:10:12 INFO Client: Application report for application_1797638400000_0042 (state: RUNNING)
+26/12/19 21:10:12 INFO Client:
+     client token: N/A
+     diagnostics: N/A
+     ApplicationMaster host: 10.42.10.24
+     ApplicationMaster RPC port: 39481
+     queue: root.etl.prod
+     start time: 1797711007412
+     final status: UNDEFINED
+     tracking URL: http://rm-prod-01.corp.local:8088/proxy/application_1797638400000_0042/
+     user: etl_prod
+26/12/19 21:14:52 INFO Client: Application report for application_1797638400000_0042 (state: FINISHED)
+26/12/19 21:14:52 INFO Client:
+     client token: N/A
+     diagnostics: N/A
+     ApplicationMaster host: 10.42.10.24
+     ApplicationMaster RPC port: 39481
+     queue: root.etl.prod
+     start time: 1797711007412
+     final status: SUCCEEDED
+     tracking URL: http://rm-prod-01.corp.local:8088/proxy/application_1797638400000_0042/
+     user: etl_prod
+26/12/19 21:14:52 INFO ShutdownHookManager: Deleting directory /tmp/spark-5b49b120-238a-4e21-889d-a9b8e1102a14
