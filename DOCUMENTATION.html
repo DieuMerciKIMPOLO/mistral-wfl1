@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation - my-app</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        /* Table of Contents */
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .toc ul {
+            list-style: none;
+        }
+        
+        .toc li {
+            padding: 5px 0;
+        }
+        
+        .toc a {
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .toc a:hover {
+            color: #667eea;
+        }
+        
+        /* Sections */
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .section h4 {
+            color: #555;
+            font-size: 1.1em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        /* Code blocks */
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        tr:hover {
+            background: #e9ecef;
+        }
+        
+        /* Diagrams */
+        .diagram {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        
+        /* Info boxes */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        /* File tree */
+        .file-tree {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.8;
+        }
+        
+        .file-tree .folder {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .file-tree .file {
+            color: #555;
+        }
+        
+        .file-tree .comment {
+            color: #888;
+            font-style: italic;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #888;
+            font-size: 0.9em;
+            border-top: 1px solid #ddd;
+        }
+        
+        /* Print styles */
+        @media print {
+            .header {
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            th {
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .code-block {
+                background: #2d2d2d !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .diagram {
+                border: 2px solid #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📚 Documentation my-app</h1>
+            <p>Mistral Apps Workspace — Worker de Workflows Mistral</p>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc">
+            <h2>📋 Table des Matières</h2>
+            <ul>
+                <li><a href="#vue">1. Vue d'Ensemble</a></li>
+                <li><a href="#structure">2. Structure Racine</a></li>
+                <li><a href="#config">3. Fichiers de Configuration</a></li>
+                <li><a href="#apps">4. Dossier apps/</a></li>
+                <li><a href="#packages">5. Dossier packages/</a></li>
+                <li><a href="#deploy">6. Dossier deploy/</a></li>
+                <li><a href="#tools">7. Dossier tools/</a></li>
+                <li><a href="#hidden">8. Dossiers Cachés</a></li>
+                <li><a href="#workflows">9. Workflows Mistral</a></li>
+                <li><a href="#api">10. Exposition en API</a></li>
+                <li><a href="#architecture">11. Architecture Globale</a></li>
+            </ul>
+        </div>
+
+        <!-- Vue d'Ensemble -->
+        <div class="section" id="vue">
+            <h2>🌟 Vue d'Ensemble</h2>
+            <p><strong>my-app</strong> est une application <strong>Mistral Apps</strong> qui sert de <strong>worker de workflows Mistral</strong>. C'est un workspace monorepo combinant :</p>
+            <ul>
+                <li><strong>Backend Python</strong> (uv workspace) : worker de workflows, configuration typée, utilitaires</li>
+                <li><strong>Frontend/Tooling</strong> (Bun + NX) : build, tests, orchestration</li>
+            </ul>
+            
+            <div class="diagram">
+┌─────────────────────────────────────────────────────────────┐
+│                      my-app                                  │
+│              (Mistral Apps Workspace)                        │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│   ┌─────────────┐      ┌─────────────┐                      │
+│   │   apps/     │      │  packages/  │                      │
+│   │  worker/    │      │    py/      │                      │
+│   │             │      │             │                      │
+│   │  Worker     │      │  env +      │                      │
+│   │  Python     │      │  utils/     │                      │
+│   └─────────────┘      └─────────────┘                      │
+│                                                              │
+│   ┌─────────────┐      ┌─────────────┐                      │
+│   │   deploy/   │      │   tools/    │                      │
+│   │  Docker     │      │  Scripts    │                      │
+│   └─────────────┘      └─────────────┘                      │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+            </div>
+        </div>
+
+        <!-- Structure Racine -->
+        <div class="section" id="structure">
+            <h2>📁 Structure Racine</h2>
+            <div class="file-tree">
+<span class="folder">my-app/</span>
+├── <span class="file">package.json</span>              <span class="comment"># Config Bun/Node.js</span>
+├── <span class="file">pyproject.toml</span>            <span class="comment"># Config Python/uv racine</span>
+├── <span class="file">bunfig.toml</span>               <span class="comment"># Config Bun</span>
+├── <span class="file">nx.json</span>                   <span class="comment"># Config NX (monorepo)</span>
+├── <span class="file">mistral.json</span>              <span class="comment"># Config app Mistral</span>
+├── <span class="file">.python-version</span>           <span class="comment"># Version Python (3.14)</span>
+├── <span class="file">.env</span>                      <span class="comment"># Variables d'environnement (local)</span>
+├── <span class="file">.env.example</span>              <span class="comment"># Template .env</span>
+├── <span class="file">.gitignore</span>                <span class="comment"># Fichiers ignorés par Git</span>
+├── <span class="file">.dockerignore</span>             <span class="comment"># Fichiers exclus de Docker</span>
+├── <span class="file">.nxignore</span>                 <span class="comment"># Exclusions NX</span>
+├── <span class="file">bun.lock</span>                  <span class="comment"># Lockfile Bun</span>
+├── <span class="file">uv.lock</span>                   <span class="comment"># Lockfile uv</span>
+├── <span class="file">README.md</span>                 <span class="comment"># Readme</span>
+├── <span class="file">AGENTS.md</span>                 <span class="comment"># Instructions pour agents IA</span>
+│
+├── <span class="folder">apps/</span>                     <span class="comment"># Applications</span>
+│   └── <span class="folder">worker/</span>                  <span class="comment"># Worker Python principal</span>
+│
+├── <span class="folder">packages/</span>                 <span class="comment"># Packages partagés</span>
+│   └── <span class="folder">py/</span>                      <span class="comment"># Packages Python</span>
+│       ├── <span class="folder">env/</span>                 <span class="comment"># Configuration typée</span>
+│       └── <span class="folder">utils/</span>               <span class="comment"># Utilitaires</span>
+│
+├── <span class="folder">deploy/</span>                   <span class="comment"># Configuration déploiement</span>
+│   └── <span class="folder">docker/</span>                  <span class="comment"># Docker</span>
+│
+├── <span class="folder">tools/</span>                    <span class="comment"># Scripts utilitaires</span>
+│
+├── <span class="folder">.agents/</span>                  <span class="comment"># Skills agents IA</span>
+├── <span class="folder">.mistral/</span>                 <span class="comment"># Config CLI Mistral</span>
+└── <span class="folder">.git/</span>                     <span class="comment"># Repository Git</span>
+            </div>
+        </div>
+
+        <!-- Fichiers de Configuration -->
+        <div class="section" id="config">
+            <h2>📄 Fichiers de Configuration</h2>
+
+            <h3>package.json</h3>
+            <table>
+                <tr>
+                    <th>Champ</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>workspaces.packages</code></td>
+                    <td>Glob patterns : <code>apps/*</code>, <code>packages/ts/*</code></td>
+                </tr>
+                <tr>
+                    <td><code>scripts.build</code></td>
+                    <td><code>nx run-many --target=build</code></td>
+                </tr>
+                <tr>
+                    <td><code>scripts.test</code></td>
+                    <td><code>nx run-many --target=test</code></td>
+                </tr>
+                <tr>
+                    <td><code>dependencies</code></td>
+                    <td><code>@mistralai-capabilities/*</code></td>
+                </tr>
+                <tr>
+                    <td><code>packageManager</code></td>
+                    <td><code>bun@1.4.4</code></td>
+                </tr>
+            </table>
+
+            <h3>mistral.json</h3>
+            <table>
+                <tr>
+                    <th>Champ</th>
+                    <th>Valeur</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>name</code></td>
+                    <td><code>my-app</code></td>
+                    <td>Nom de l'app</td>
+                </tr>
+                <tr>
+                    <td><code>modules[0].runtime</code></td>
+                    <td><code>python</code></td>
+                    <td>Runtime Python</td>
+                </tr>
+                <tr>
+                    <td><code>modules[0].platform</code></td>
+                    <td><code>workflows</code></td>
+                    <td>Plateforme workflows</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Dossier apps -->
+        <div class="section" id="apps">
+            <h2>📂 Dossier apps/</h2>
+
+            <h3>apps/worker/</h3>
+            <div class="file-tree">
+<span class="folder">apps/worker/</span>
+├── <span class="file">project.json</span>              <span class="comment"># Config NX du projet</span>
+├── <span class="file">pyproject.toml</span>            <span class="comment"># Config Python du module</span>
+├── <span class="folder">src/</span>
+│   └── <span class="folder">worker/</span>
+│       ├── <span class="file">__init__.py</span>       <span class="comment"># Docstring du package</span>
+│       ├── <span class="folder">entrypoints/</span>
+│       │   ├── <span class="file">dev.py</span>        <span class="comment"># Point d'entrée mode dev</span>
+│       │   └── <span class="file">worker.py</span>     <span class="comment"># Point d'entrée production</span>
+│       └── <span class="folder">workflows/</span>
+│           └── <span class="file">__init__.py</span>   <span class="comment"># Package des workflows métier</span>
+└── <span class="folder">tests/</span>
+            </div>
+
+            <div class="info-box">
+                <strong>💡 Important :</strong> C'est dans <code>src/worker/workflows/</code> que vous ajoutez vos workflows métier !
+            </div>
+        </div>
+
+        <!-- Dossier packages -->
+        <div class="section" id="packages">
+            <h2>📂 Dossier packages/</h2>
+
+            <h3>packages/py/env/ — Configuration Typée</h3>
+            <table>
+                <tr>
+                    <th>Fichier</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>_base.py</code></td>
+                    <td>Classe de base <code>BaseEnv</code></td>
+                </tr>
+                <tr>
+                    <td><code>_mistral_secrets.py</code></td>
+                    <td>Secrets du workspace Mistral</td>
+                </tr>
+                <tr>
+                    <td><code>mistral.py</code></td>
+                    <td>Settings API Mistral</td>
+                </tr>
+                <tr>
+                    <td><code>workflows.py</code></td>
+                    <td>Settings workflows</td>
+                </tr>
+            </table>
+
+            <h3>packages/py/utils/ — Utilitaires</h3>
+            <table>
+                <tr>
+                    <th>Fichier</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>logging.py</code></td>
+                    <td>Configuration structlog</td>
+                </tr>
+                <tr>
+                    <td><code>mistral.py</code></td>
+                    <td>Clients SDK Mistral</td>
+                </tr>
+                <tr>
+                    <td><code>telemetry.py</code></td>
+                    <td>Export OTLP</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Dossier deploy -->
+        <div class="section" id="deploy">
+            <h2>📂 Dossier deploy/</h2>
+
+            <h3>Dockerfile.worker — Multi-stage Build</h3>
+            <div class="diagram">
+┌─────────────┐
+│   build     │  → Build avec uv
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐      ┌─────────────┐
+│   runtime   │ ───→ │  workflows  │  → Production
+└─────────────┘      └─────────────┘
+
+┌─────────────┐      ┌─────────────┐
+│ development │ ───→ │workflows-dev│  → Développement
+└─────────────┘      └─────────────┘
+            </div>
+        </div>
+
+        <!-- Dossier tools -->
+        <div class="section" id="tools">
+            <h2>📂 Dossier tools/</h2>
+            <table>
+                <tr>
+                    <th>Script</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>install.sh</code></td>
+                    <td>Installation du workspace</td>
+                </tr>
+                <tr>
+                    <td><code>uv.sh</code></td>
+                    <td>Wrapper pour uv</td>
+                </tr>
+                <tr>
+                    <td><code>normalise-lockfiles.sh</code></td>
+                    <td>Normalise les lockfiles pour Docker</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Dossiers Cachés -->
+        <div class="section" id="hidden">
+            <h2>📂 Dossiers Cachés</h2>
+
+            <h3>.mistral/ — Configuration CLI</h3>
+            <p>Capabilities installées, registries, snapshots.</p>
+
+            <h3>.agents/skills/ — Skills IA</h3>
+            <p>Skills pour les agents IA, notamment <code>capability-workflows</code>.</p>
+        </div>
+
+        <!-- Workflows Mistral -->
+        <div class="section" id="workflows">
+            <h2>⚙️ Workflows Mistral</h2>
+
+            <h3>Qu'est-ce qu'un Workflow ?</h3>
+            <p>Un <strong>workflow</strong> est un processus durable et déterministe qui orchestre des <strong>activités</strong> et gère l'état d'exécution.</p>
+            
+            <ul>
+                <li>Défini comme classes Python</li>
+                <li>Peut tourner de quelques secondes à des années</li>
+                <li>Maintient un historique d'exécution complet</li>
+                <li>Récupération automatique après échec</li>
+                <li>Input/output limités à 2MB</li>
+            </ul>
+
+            <h3>Anatomy d'un Workflow</h3>
+            <div class="code-block">
+import mistralai.workflows as workflows
+from pydantic import BaseModel
+
+# 1. Models Pydantic pour l'input/output
+class HelloInput(BaseModel):
+    name: str
+
+# 2. Activités (travail non-déterministe : I/O, API, DB)
+@workflows.activity()
+async def hello_world(name: str) -> dict:
+    return {"message": f"Hello, {name}!"}
+
+# 3. Workflow (logique métier déterministe)
+@workflows.workflow.define(name="simple_example_workflow")
+class SimpleExampleWorkflow:
+    @workflows.workflow.entrypoint
+    async def run(self, hello: HelloInput) -> dict:
+        return await hello_world(hello.name)
+            </div>
+
+            <h3>Règles de Déterminisme</h3>
+            <table>
+                <tr>
+                    <th>✅ Correct</th>
+                    <th>❌ Dangerous</th>
+                </tr>
+                <tr>
+                    <td><code>workflow.now()</code></td>
+                    <td><code>datetime.now()</code></td>
+                </tr>
+                <tr>
+                    <td><code>workflow.uuid4()</code></td>
+                    <td><code>uuid.uuid4()</code></td>
+                </tr>
+                <tr>
+                    <td><code>workflow.random()</code></td>
+                    <td><code>random.random()</code></td>
+                </tr>
+                <tr>
+                    <td>Appels d'activités</td>
+                    <td>I/O directe (fichiers, HTTP, DB)</td>
+                </tr>
+            </table>
+
+            <div class="info-box">
+                <strong>💡 Important :</strong> Toutes les opérations non-déterministes (I/O, API, DB) doivent être dans des <code>@activity</code>
+            </div>
+
+            <h3>Initialiser un Workflow</h3>
+            
+            <h4>Étape 1 : Créer le fichier</h4>
+            <p>Créez <code>apps/worker/src/worker/workflows/mon_workflow.py</code> :</p>
+            <div class="code-block">
+import mistralai.workflows as workflows
+from pydantic import BaseModel
+
+class MonInput(BaseModel):
+    name: str
+
+@workflows.activity()
+async def ma_activity(name: str) -> dict:
+    return {"message": f"Hello, {name}!"}
+
+@workflows.workflow.define(name="mon_workflow")
+class MonWorkflow:
+    @workflows.workflow.entrypoint
+    async def run(self, data: MonInput) -> dict:
+        return await ma_activity(data.name)
+            </div>
+            
+            <div class="success-box">
+                <strong>✅ Auto-découverte :</strong> Le worker auto-découvre toutes les classes <code>@workflows.workflow.define</code>. Aucune inscription manuelle nécessaire !
+            </div>
+            
+            <h4>Étape 2 : Lancer le Worker</h4>
+            <div class="code-block">mistral apps dev --filter worker --json</div>
+            
+            <h4>Étape 3 : Tester le Workflow</h4>
+            <p><strong>Option A : Via la Console Mistral</strong></p>
+            <ol>
+                <li>Ouvrez <a href="https://console.mistral.ai/">console.mistral.ai</a></li>
+                <li>Cliquez sur <code>Workflows</code> dans la sidebar</li>
+                <li>Sélectionnez votre workflow et lancez-le</li>
+            </ol>
+            
+            <p><strong>Option B : Script de test rapide</strong></p>
+            <div class="code-block">cd apps/worker
+uv run --all-packages python ../../.agents/skills/capability-workflows/scripts/test_workflow.py \
+  src/worker/workflows/mon_workflow.py \
+  --input '{"name": "World"}'</div>
+        </div>
+
+        <!-- Exposition en API -->
+        <div class="section" id="api">
+            <h2>🌐 Exposition en API</h2>
+
+            <h3>Est-ce possible ?</h3>
+            <p><strong>Oui, mais pas directement en HTTP REST depuis le worker.</strong> L'exposition passe par la plateforme Mistral Apps.</p>
+            
+            <div class="diagram">
+┌─────────────┐         ┌──────────────┐         ┌─────────────┐
+│   Client    │ ──────> │  Mistral     │ ──────> │   Worker    │
+│  (Python,   │         │   Apps       │         │ (Workflows) │
+│   JS, etc.) │         │   Platform   │         │             │
+└─────────────┘         └──────────────┘         └─────────────┘
+                              │
+                              │ API REST
+                              │ (gérée par Mistral)
+                              ▼
+                       https://api.mistral.ai/v1/workflows
+            </div>
+
+            <h3>Options d'Exposition</h3>
+            
+            <h4>Option 1 : API Mistral Workflows (Recommandé)</h4>
+            <p>Les workflows sont automatiquement exposés via l'API Mistral.</p>
+            <div class="code-block">
+from mistralai import Mistral
+
+client = Mistral(api_key="your-api-key")
+
+# Exécuter un workflow
+result = await client.workflows.execute_workflow_and_wait_async(
+    workflow_identifier="mon_workflow",
+    input={"name": "World"}
+)
+            </div>
+            
+            <h4>Endpoints Disponibles</h4>
+            <table>
+                <tr>
+                    <th>Méthode</th>
+                    <th>Endpoint</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>POST</code></td>
+                    <td><code>/v1/workflows/execute</code></td>
+                    <td>Exécuter un workflow</td>
+                </tr>
+                <tr>
+                    <td><code>GET</code></td>
+                    <td><code>/v1/workflows</code></td>
+                    <td>Lister les workflows</td>
+                </tr>
+                <tr>
+                    <td><code>GET</code></td>
+                    <td><code>/v1/workflows/executions/{id}</code></td>
+                    <td>Statut d'une exécution</td>
+                </tr>
+                <tr>
+                    <td><code>POST</code></td>
+                    <td><code>/v1/workflows/executions/{id}/signal</code></td>
+                    <td>Envoyer un signal</td>
+                </tr>
+            </table>
+            
+            <h4>Option 2 : Webhooks (Triggers)</h4>
+            <p>Déclencher un workflow depuis un service externe (GitHub, Stripe, etc.).</p>
+            
+            <h4>Option 3 : Scheduling</h4>
+            <p>Planifier des exécutions récurrentes avec des expressions cron.</p>
+            <div class="code-block">
+from mistralai.workflows.models import ScheduleDefinition
+
+schedule = await client.workflows.schedules.schedule_workflow_async(
+    workflow_identifier="mon_workflow",
+    schedule=ScheduleDefinition(
+        input={"name": "Scheduled"},
+        cron_expressions=["0 0 * * *"]  # Tous les jours à minuit
+    ),
+    schedule_id="daily-mon-workflow"
+)
+            </div>
+            
+            <h3>Limites et Contraintes</h3>
+            <table>
+                <tr>
+                    <th>Contrainte</th>
+                    <th>Valeur</th>
+                </tr>
+                <tr>
+                    <td>Taille input/output</td>
+                    <td>2 MB max</td>
+                </tr>
+                <tr>
+                    <td>Timeout workflow synchrone</td>
+                    <td>2 secondes (CPU-bound)</td>
+                </tr>
+            </table>
+            
+            <div class="warning-box">
+                <strong>⚠️ Note :</strong> Le worker ne expose pas d'endpoints HTTP propres. L'exposition passe obligatoirement par la <strong>plateforme Mistral Apps</strong>.
+            </div>
+        </div>
+
+        <!-- Architecture -->
+        <div class="section" id="architecture">
+            <h2>🏗️ Architecture Globale</h2>
+            <div class="diagram">
+┌─────────────────────────────────────────────────────────────────────┐
+│                         my-app                                       │
+├─────────────────────────────────────────────────────────────────────┤
+│  ┌────────────────────┐    ┌────────────────────┐                   │
+│  │   apps/worker/     │    │   packages/py/     │                   │
+│  │  ┌──────────────┐  │    │  ┌──────────────┐  │                   │
+│  │  │ entrypoints/ │  │    │  │     env/     │  │                   │
+│  │  │ workflows/   │  │    │  │    utils/    │  │                   │
+│  │  │ Vos workflows│  │    │  └──────────────┘  │                   │
+│  │  │ ici !        │  │    └────────────────────┘                   │
+│  │  └──────────────┘  │                                            │
+│  └────────────────────┘    ┌────────────────────┐                   │
+│           │                │   Mistral          │                   │
+│           ▼                │   Workflows        │                   │
+│  ┌────────────────────┐    │   Platform         │                   │
+│  │   Mistral          │    └────────────────────┘                   │
+│  │   Workflows        │                                            │
+│  │   Platform         │                                            │
+│  └────────────────────┘                                            │
+├─────────────────────────────────────────────────────────────────────┤
+│  deploy/docker/  │  tools/  │  .mistral/  │  .agents/              │
+└─────────────────────────────────────────────────────────────────────┘
+            </div>
+
+            <h3>Flux d'Exécution</h3>
+            <div class="diagram">
+┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
+│  Developer│────>│   NX     │────>│   uv/bun │────>│  Worker  │
+└──────────┘     └──────────┘     └──────────┘     └────┬─────┘
+                                                         │
+                        ┌────────────────────┐          │
+                        │   Mistral Apps     │◄─────────┘
+                        │   Platform         │
+                        └────────────────────┘
+            </div>
+
+            <h3>Gestion de la Configuration</h3>
+            <div class="diagram">
+                    ┌─────────────────┐
+                    │   Variables     │
+                    │  d'Environnement │
+                    └────────┬────────┘
+                             │
+           ┌─────────────────┼─────────────────┐
+           ▼                 ▼                 ▼
+    ┌──────────┐      ┌──────────┐      ┌──────────┐
+    │   .env   │      │  Process │      │ Workspace│
+    │  (local) │      │ Environment│     │ Secrets  │
+    └────┬─────┘      └────┬─────┘      └────┬─────┘
+         │                 │                 │
+         └─────────────────┼─────────────────┘
+                           │
+                           ▼
+                    ┌──────────┐
+                    │   env/   │
+                    │ Package  │
+                    │  Settings│
+                    └──────────┘
+            </div>
+            <p><strong>Priorité</strong> (de haut en bas) :</p>
+            <ol>
+                <li>Variables d'environnement du process</li>
+                <li>Fichier <code>.env</code> racine</li>
+                <li>Secrets du workspace Mistral</li>
+                <li>Valeurs par défaut dans le code</li>
+            </ol>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>📄 Documentation générée pour <strong>my-app</strong> — Mistral Apps Workspace</p>
+            <p>Pour imprimer en PDF : Ctrl+P → "Enregistrer au format PDF"</p>
+        </div>
+    </div>
+</body>
+</html>

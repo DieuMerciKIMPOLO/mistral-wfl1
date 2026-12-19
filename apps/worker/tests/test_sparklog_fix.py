@@ -1,0 +1,143 @@
+import json
+from pathlib import Path
+
+import pytest
+from env.sparklog_fix import env
+
+import mistralai.workflows as workflows
+from worker.workflows import sparklog_fix
+from worker.workflows.sparklog_fix import (
+    LlmDiagnosis,
+    SparkLogFixInput,
+    SparkLogFixOutput,
+    SparkLogFixWorkflow,
+    mask_text,
+)
+
+
+async def _run(data: SparkLogFixInput) -> SparkLogFixOutput:
+    return SparkLogFixOutput.model_validate(await SparkLogFixWorkflow().run(data))
+
+
+@pytest.mark.asyncio
+async def test_rules_report_and_masking(tmp_path: Path) -> None:
+    report_path = tmp_path / "report.md"
+    result = await _run(
+        SparkLogFixInput(
+            run_id="run-1",
+            inline_logs={
+                "driver.log": (
+                    "2026-01-01T00:00:00Z ERROR Executor: java.lang.OutOfMemoryError: Java heap space\n"
+                    "2026-01-01T00:00:01Z ERROR Config: password=secret user@example.com"
+                )
+            },
+            use_llm=False,
+            report_path=str(report_path),
+        )
+    )
+
+    assert result.diagnosis.severity == "critical"
+    assert "mémoire" in result.diagnosis.cause.lower()
+    assert result.diagnosis.status == "diagnosis_only"
+    assert result.notifications == []
+    assert report_path.exists()
+    assert "password=<redacted>" in result.report.markdown
+    assert "user@example.com" not in result.report.markdown
+    payload = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert payload["run_id"] == "run-1"
+
+
+@pytest.mark.asyncio
+async def test_llm_patch_is_only_proposed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def fake_parse(model_class: type[LlmDiagnosis], _request: object) -> LlmDiagnosis:
+        return model_class(
+            summary="Diagnostic LLM de test.",
+            cause="Cause proposée par le modèle.",
+            severity="critical",
+            confidence="high",
+            patch={
+                "diff": "--- a/job.py\n+++ b/job.py\n@@ -1 +1 @@\n-old\n+new",
+                "impacted_files": ["job.py"],
+                "rationale": "Correction proposée.",
+                "tests": ["pytest"],
+                "risks": ["À valider."],
+                "rollback": "git checkout -- job.py",
+            },
+        )
+
+    monkeypatch.setattr(sparklog_fix, "chat_parse_to_model", fake_parse)
+    result = await _run(
+        SparkLogFixInput(
+            run_id="run-llm",
+            inline_logs={"driver.log": "2026-01-01T00:00:00Z ERROR Job failed"},
+            use_llm=True,
+            report_path=str(tmp_path / "llm.md"),
+        )
+    )
+
+    assert result.diagnosis.analysis_source == "llm"
+    assert result.diagnosis.status == "awaiting_human_validation"
+    assert result.diagnosis.patch is not None
+    assert result.diagnosis.patch.impacted_files == ["job.py"]
+    assert "```diff" in result.report.markdown
+    assert "Aucun patch n'a été appliqué" in result.report.markdown
+
+
+@pytest.mark.asyncio
+async def test_missing_log_produces_incomplete_report(tmp_path: Path) -> None:
+    result = await _run(
+        SparkLogFixInput(
+            run_id="run-missing",
+            log_paths=[str(tmp_path / "missing.log")],
+            use_llm=False,
+            report_path=str(tmp_path / "missing.md"),
+        )
+    )
+
+    assert result.diagnosis.status == "incomplete_analysis"
+    assert result.diagnosis.errors
+    assert (tmp_path / "missing.md").exists()
+
+
+@pytest.mark.asyncio
+async def test_notifications_use_internal_webhooks(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, dict]] = []
+
+    def fake_post(url: str, payload: dict) -> int:
+        calls.append((url, payload))
+        return 202
+
+    monkeypatch.setattr(sparklog_fix, "_post_webhook", fake_post)
+    monkeypatch.setattr(env, "sparklog_fix_email_webhook_url", "https://internal.example/email")
+    monkeypatch.setattr(env, "sparklog_fix_email_to", "data@example.com")
+    monkeypatch.setattr(env, "sparklog_fix_sms_webhook_url", "https://internal.example/sms")
+    monkeypatch.setattr(env, "sparklog_fix_sms_to", "+33600000000")
+
+    results = await sparklog_fix.send_notifications(
+        "run-notify",
+        {"severity": "high", "cause": "Cause de test"},
+        {"markdown": "# Rapport", "markdown_path": "reports/run-notify.md"},
+        True,
+    )
+
+    assert [item["status"] for item in results] == ["sent", "sent"]
+    assert [call[0] for call in calls] == [
+        "https://internal.example/email",
+        "https://internal.example/sms",
+    ]
+    assert calls[0][1]["to"] == ["data@example.com"]
+    assert calls[1][1]["message"].startswith("SparkLog Fix run-notify")
+
+
+def test_mask_text_redacts_sensitive_values() -> None:
+    masked = mask_text("password=secret Bearer abc123 user@example.com")
+    assert "secret" not in masked
+    assert "abc123" not in masked
+    assert "user@example.com" not in masked
+    assert "<redacted>" in masked
+    assert "<email>" in masked
+
+
+def test_workflow_is_discovered() -> None:
+    discovered = workflows.discover_all_workflows_in_package("worker.workflows")
+    assert "SparkLogFixWorkflow" in {cls.__name__ for cls in discovered}
