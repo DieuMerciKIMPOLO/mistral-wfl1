@@ -11,6 +11,7 @@ Le patch est toujours une **proposition** : il n’est jamais appliqué automati
 - diagnostic initial par règles PySpark, puis analyse structurée par LLM ;
 - proposition de patch avec diff, fichiers impactés, tests, risques et retour arrière ;
 - rapport Markdown et JSON ;
+- sortie compatible avec la publication Vibe et le rapport affiché dans le chat ;
 - notifications optionnelles par webhooks internes e-mail/SMS.
 
 ## Architecture
@@ -84,6 +85,12 @@ Champs principaux :
 - `use_llm` : active l’analyse LLM ; `false` utilise uniquement les règles ;
 - `model` : remplace le modèle par défaut pour cette exécution ;
 - `notify` : active les webhooks e-mail/SMS configurés.
+
+## Publication dans Vibe
+
+La sortie du workflow est un `ChatAssistantWorkflowOutput`, compatible avec **Publish in Vibe**. Après avoir commité, poussé puis déployé avec `mistral deploy`, vous pouvez publier le workflow comme assistant dans Vibe.
+
+Le rapport Markdown est inclus dans la réponse du chat et dans un canvas en lecture seule. Les chemins des fichiers Markdown et JSON, le diagnostic et les notifications sont également disponibles dans `structuredContent`. Le rapport reste ainsi lisible dans le chat même si les fichiers sont stockés sur le worker.
 
 ## Démarrage local
 

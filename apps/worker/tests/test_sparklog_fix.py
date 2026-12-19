@@ -5,18 +5,23 @@ import pytest
 from env.sparklog_fix import env
 
 import mistralai.workflows as workflows
+from mistralai.workflows.plugins.mistralai import (
+    CanvasResource,
+    ChatAssistantWorkflowOutput,
+    ResourceOutput,
+    TextOutput,
+)
 from worker.workflows import sparklog_fix
 from worker.workflows.sparklog_fix import (
     LlmDiagnosis,
     SparkLogFixInput,
-    SparkLogFixOutput,
     SparkLogFixWorkflow,
     mask_text,
 )
 
 
-async def _run(data: SparkLogFixInput) -> SparkLogFixOutput:
-    return SparkLogFixOutput.model_validate(await SparkLogFixWorkflow().run(data))
+async def _run(data: SparkLogFixInput) -> ChatAssistantWorkflowOutput:
+    return ChatAssistantWorkflowOutput.model_validate(await SparkLogFixWorkflow().run(data))
 
 
 @pytest.mark.asyncio
@@ -36,13 +41,21 @@ async def test_rules_report_and_masking(tmp_path: Path) -> None:
         )
     )
 
-    assert result.diagnosis.severity == "critical"
-    assert "mémoire" in result.diagnosis.cause.lower()
-    assert result.diagnosis.status == "diagnosis_only"
-    assert result.notifications == []
+    assert result.structuredContent is not None
+    structured = result.structuredContent
+    assert structured["diagnosis"]["severity"] == "critical"
+    assert "mémoire" in structured["diagnosis"]["cause"].lower()
+    assert structured["diagnosis"]["status"] == "diagnosis_only"
+    assert structured["notifications"] == []
+    assert structured["report"]["markdown_path"] == str(report_path)
+    assert structured["report"]["json_path"] == str(tmp_path / "report.json")
     assert report_path.exists()
-    assert "password=<redacted>" in result.report.markdown
-    assert "user@example.com" not in result.report.markdown
+    assert isinstance(result.content[0], TextOutput)
+    assert "password=<redacted>" in result.content[0].text
+    assert "user@example.com" not in result.content[0].text
+    assert isinstance(result.content[1], ResourceOutput)
+    assert isinstance(result.content[1].resource, CanvasResource)
+    assert result.content[1].resource.canvas.content == result.content[0].text
     payload = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
     assert payload["run_id"] == "run-1"
 
@@ -75,12 +88,15 @@ async def test_llm_patch_is_only_proposed(tmp_path: Path, monkeypatch: pytest.Mo
         )
     )
 
-    assert result.diagnosis.analysis_source == "llm"
-    assert result.diagnosis.status == "awaiting_human_validation"
-    assert result.diagnosis.patch is not None
-    assert result.diagnosis.patch.impacted_files == ["job.py"]
-    assert "```diff" in result.report.markdown
-    assert "Aucun patch n'a été appliqué" in result.report.markdown
+    assert result.structuredContent is not None
+    diagnosis = result.structuredContent["diagnosis"]
+    assert diagnosis["analysis_source"] == "llm"
+    assert diagnosis["status"] == "awaiting_human_validation"
+    assert diagnosis["patch"] is not None
+    assert diagnosis["patch"]["impacted_files"] == ["job.py"]
+    assert isinstance(result.content[0], TextOutput)
+    assert "```diff" in result.content[0].text
+    assert "Aucun patch n'a été appliqué" in result.content[0].text
 
 
 @pytest.mark.asyncio
@@ -94,8 +110,9 @@ async def test_missing_log_produces_incomplete_report(tmp_path: Path) -> None:
         )
     )
 
-    assert result.diagnosis.status == "incomplete_analysis"
-    assert result.diagnosis.errors
+    assert result.structuredContent is not None
+    assert result.structuredContent["diagnosis"]["status"] == "incomplete_analysis"
+    assert result.structuredContent["diagnosis"]["errors"]
     assert (tmp_path / "missing.md").exists()
 
 

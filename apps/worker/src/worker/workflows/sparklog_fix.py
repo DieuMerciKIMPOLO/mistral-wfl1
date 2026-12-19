@@ -10,7 +10,12 @@ from typing import Literal
 
 import mistralai.workflows as workflows
 from mistralai.workflows.plugins.mistralai import (
+    CanvasPayload,
+    CanvasResource,
+    ChatAssistantWorkflowOutput,
     ChatCompletionRequest,
+    ResourceOutput,
+    TextOutput,
     UserMessage,
     chat_parse_to_model,
 )
@@ -627,22 +632,49 @@ async def send_notifications(run_id: str, diagnosis: dict, report: dict, notify:
 
 
 @workflows.activity()
-async def build_output(run_id: str, diagnosis: dict, report: dict, notifications: list[dict]) -> SparkLogFixOutput:
-    """Validate the public output outside the workflow's deterministic body."""
+async def build_output(
+    run_id: str, diagnosis: dict, report: dict, notifications: list[dict]
+) -> ChatAssistantWorkflowOutput:
+    """Build the Vibe-compatible chat output outside the deterministic workflow body."""
 
-    output = SparkLogFixOutput(
+    result = SparkLogFixOutput(
         run_id=run_id,
         diagnosis=Diagnosis.model_validate(diagnosis),
         report=ReportArtifact.model_validate(report),
         notifications=[NotificationResult.model_validate(item) for item in notifications],
     )
-    return output
+    canvas = CanvasResource(
+        uri=f"file://sparklog-fix/{_safe_filename(result.run_id)}",
+        canvas=CanvasPayload(
+            type="text/markdown",
+            title=f"SparkLog Fix — {result.run_id}",
+            content=result.report.markdown,
+        ),
+        readonly=True,
+    )
+    return ChatAssistantWorkflowOutput(
+        content=[
+            TextOutput(text=result.report.markdown),
+            ResourceOutput(resource=canvas),
+        ],
+        structuredContent={
+            "run_id": result.run_id,
+            "diagnosis": result.diagnosis.model_dump(mode="json"),
+            "report": {
+                "markdown_path": result.report.markdown_path,
+                "json_path": result.report.json_path,
+            },
+            "notifications": [
+                notification.model_dump(mode="json") for notification in result.notifications
+            ],
+        },
+    )
 
 
 @workflows.workflow.define(name="sparklog_fix")
 class SparkLogFixWorkflow:
     @workflows.workflow.entrypoint
-    async def run(self, data: SparkLogFixInput) -> SparkLogFixOutput:
+    async def run(self, data: SparkLogFixInput) -> ChatAssistantWorkflowOutput:
         collection = await collect_logs(data.log_paths, data.inline_logs)
         rule = await diagnose_with_rules(collection)
         repository = {"files": [], "errors": []}
