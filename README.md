@@ -46,49 +46,16 @@ Le workflow utilise la clé Mistral déjà configurée pour le worker (`MISTRAL_
 
 Les valeurs locales se configurent dans `.env`, qui n’est pas commité.
 
-## Entrée du workflow
+## Lancement direct
 
-Exemple avec des fichiers de logs :
+Aucun formulaire, payload ou `run_id` n’est nécessaire. Le workflow analyse automatiquement **tous les fichiers du répertoire `examples/logs/`**, relatif à la racine du projet.
 
-```json
-{
-  "run_id": "job-123",
-  "log_paths": ["/var/log/spark/driver.log"],
-  "repository_path": "/workspace/my-app",
-  "report_path": "reports/job-123.md",
-  "use_llm": true,
-  "notify": false
-}
-```
+- `run_id` est généré automatiquement sous la forme `run-<UUID>` ;
+- l’analyse LLM utilise le modèle configuré par `SPARKLOG_FIX_MODEL` (`mistral-large-latest` par défaut) ;
+- les notifications sont désactivées par défaut ;
+- le rapport Markdown et JSON est généré automatiquement.
 
-Pour un test sans fichier, utiliser `inline_logs` :
-
-```json
-{
-  "run_id": "demo",
-  "inline_logs": {
-    "driver.log": "2026-01-01T00:00:00Z ERROR Executor: java.lang.OutOfMemoryError: Java heap space"
-  },
-  "use_llm": false,
-  "notify": false,
-  "report_path": "reports/demo.md"
-}
-```
-
-## Lecture d’un répertoire de logs
-
-Des exemples sont fournis dans `examples/logs/` : un log `KO` avec une erreur OOM et un log `Okay`. Tu peux remplacer ces fichiers ou indiquer ton propre répertoire avec `logs_directory` :
-
-```json
-{
-  "logs_directory": "examples/logs",
-  "use_llm": true,
-  "model": "mistral-large-latest",
-  "notify": false
-}
-```
-
-Cet exemple utilise le modèle `mistral-large-latest`. Pour un test hors ligne sans appel LLM, conserve `use_llm: false`. Le champ `run_id` est facultatif : s’il est absent, le workflow génère automatiquement un identifiant `run-<UUID>`.
+Des exemples sont fournis dans `examples/logs/` : un log `KO` avec une erreur OOM et un log `Okay`. Tu peux ajouter tes propres logs dans ce répertoire.
 
 Le rapport contient un tableau **`Date | Log | Statut | Cause | Solution`** avec une ligne par fichier :
 
@@ -97,18 +64,6 @@ Le rapport contient un tableau **`Date | Log | Statut | Cause | Solution`** avec
 - la date correspond au dernier enregistrement daté du fichier, ou `Non daté` si aucun timestamp n’est présent.
 
 La lecture du répertoire n’est pas récursive et est limitée à 100 fichiers.
-
-Champs principaux :
-
-- `run_id` : identifiant du job analysé ; généré automatiquement sous la forme `run-<UUID>` s’il est absent ;
-- `log_paths` : fichiers de logs locaux ;
-- `logs_directory` : répertoire contenant les fichiers de logs à analyser ;
-- `inline_logs` : association nom de source → contenu des logs ;
-- `repository_path` : dépôt PySpark à lire pour contextualiser le patch ;
-- `report_path` : chemin du rapport Markdown ; le JSON est écrit à côté avec l’extension `.json` ;
-- `use_llm` : active l’analyse LLM ; `false` utilise uniquement les règles ;
-- `model` : remplace le modèle par défaut pour cette exécution ;
-- `notify` : active les webhooks e-mail/SMS configurés.
 
 ## Publication dans Vibe
 
@@ -132,7 +87,7 @@ Depuis `apps/worker` :
 ```bash
 uv run --all-packages python ../../.agents/skills/capability-workflows/scripts/test_workflow.py \
   src/worker/workflows/sparklog_fix.py \
-  --input '{"run_id":"demo","inline_logs":{"driver.log":"2026-01-01T00:00:00Z ERROR Executor: java.lang.OutOfMemoryError: Java heap space"},"use_llm":false,"notify":false,"report_path":"reports/demo.md"}'
+  --input '{}'
 ```
 
 ## Vérifications

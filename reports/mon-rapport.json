@@ -1,0 +1,33 @@
+{
+  "run_id": "run-6e77da5e-a877-4814-b9a4-a4f8a7a086ce",
+  "diagnosis": {
+    "summary": "Aucune erreur critique détectée dans les logs fournis.",
+    "cause": "Aucun pattern d'erreur critique n'a été identifié.",
+    "severity": "low",
+    "confidence": "low",
+    "evidence": [],
+    "analysis_source": "rules",
+    "patch": null,
+    "status": "incomplete_analysis",
+    "errors": [
+      "/home/user/sample_spark.log: FileNotFoundError",
+      "LLM: No log records available"
+    ]
+  },
+  "collection": {
+    "sources": [],
+    "errors": [
+      "/home/user/sample_spark.log: FileNotFoundError"
+    ],
+    "record_count": 0,
+    "log_summaries": [
+      {
+        "date": "Non daté",
+        "source": "/home/user/sample_spark.log",
+        "status": "KO",
+        "cause": "Lecture impossible : FileNotFoundError: [Errno 2] No such file or directory: '/home/user/sample_spark.log'",
+        "solution": "Vérifier le chemin, les permissions et le format du log."
+      }
+    ]
+  }
+}

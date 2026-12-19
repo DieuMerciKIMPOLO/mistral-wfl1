@@ -1,3 +1,4 @@
+import inspect
 import json
 from pathlib import Path
 from uuid import UUID
@@ -22,7 +23,9 @@ from worker.workflows.sparklog_fix import (
 
 
 async def _run(data: SparkLogFixInput) -> ChatAssistantWorkflowOutput:
-    return ChatAssistantWorkflowOutput.model_validate(await SparkLogFixWorkflow().run(data))
+    return ChatAssistantWorkflowOutput.model_validate(
+        await SparkLogFixWorkflow().run_with_input(data)
+    )
 
 
 @pytest.mark.asyncio
@@ -220,6 +223,10 @@ def test_mask_text_redacts_sensitive_values() -> None:
     assert "user@example.com" not in masked
     assert "<redacted>" in masked
     assert "<email>" in masked
+
+
+def test_workflow_entrypoint_needs_no_input() -> None:
+    assert list(inspect.signature(SparkLogFixWorkflow.run).parameters) == ["self"]
 
 
 def test_workflow_is_discovered() -> None:

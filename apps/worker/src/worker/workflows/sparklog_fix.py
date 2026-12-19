@@ -30,6 +30,7 @@ _MAX_LOG_FILES = 100
 _MAX_REPO_FILES = 5
 _MAX_REPO_FILE_CHARS = 20_000
 _MAX_PROMPT_CHARS = 60_000
+DEFAULT_LOGS_DIRECTORY = "examples/logs"
 
 
 class SparkLogFixInput(BaseModel):
@@ -870,7 +871,16 @@ async def build_output(
 @workflows.workflow.define(name="sparklog_fix")
 class SparkLogFixWorkflow:
     @workflows.workflow.entrypoint
-    async def run(self, data: SparkLogFixInput) -> ChatAssistantWorkflowOutput:
+    async def run(self) -> ChatAssistantWorkflowOutput:
+        """Analyze every log in the default directory without asking for input."""
+
+        return await self.run_with_input(
+            SparkLogFixInput(logs_directory=DEFAULT_LOGS_DIRECTORY)
+        )
+
+    async def run_with_input(self, data: SparkLogFixInput) -> ChatAssistantWorkflowOutput:
+        """Execute with explicit settings for tests and technical integrations."""
+
         run_id = data.run_id or f"run-{workflows.workflow.uuid4()}"
         collection = await collect_logs(data.log_paths, data.inline_logs, data.logs_directory)
         rule = await diagnose_with_rules(collection)
